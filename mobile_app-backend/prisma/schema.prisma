@@ -1,0 +1,825 @@
+// GrünERP Field App — POC data model.
+// GrünERP stays the master for customers, projects, employees, teams and materials;
+// these tables hold the synced copy (erpId / erpNumber) plus field data created in the app.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── enums
+enum Role {
+  FIELD_EMPLOYEE
+  TEAM_LEADER
+  OFFICE_STAFF
+  OPERATIONAL_MANAGER
+  ADMINISTRATOR
+}
+
+enum Language {
+  EN
+  DE
+  RU
+}
+
+enum EquipmentKind {
+  MACHINE
+  TOOL
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  IN_USE
+  DEFECTIVE
+  IN_REPAIR
+}
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+enum JobStatus {
+  SCHEDULED
+  IN_PROGRESS
+  DONE
+}
+
+enum AttachmentKind {
+  SITE_PHOTO
+  DRAWING
+  DOCUMENT
+  REPORT_PHOTO_BEFORE
+  REPORT_PHOTO_AFTER
+  VIDEO
+  VOICE_NOTE
+  ADDITIONAL_WORK_PHOTO
+  PDF_REPORT
+}
+
+enum ChecklistCategory {
+  MATERIAL
+  MACHINERY
+  TOOL
+  CONSUMABLE
+  PPE
+  VEHICLE_LOADING
+  PROJECT_EQUIPMENT
+}
+
+enum ChecklistStatus {
+  OPEN
+  CONFIRMED
+}
+
+enum ChecklistEntryStatus {
+  PENDING
+  AVAILABLE
+  MISSING
+}
+
+enum TaskType {
+  MISSING_ITEM
+  MATERIAL_REQUEST
+  DEFECT
+  OVERRUN
+  COMPLAINT
+  FOLLOW_UP
+  AI_REQUEST
+  TIME_INSUFFICIENT
+}
+
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+}
+
+enum TimeType {
+  WORK
+  PREPARATION
+  LOADING
+  TRAVEL
+  BREAK
+  DISPOSAL_TRIP
+  MATERIAL_COLLECTION
+}
+
+enum TimeSource {
+  APP
+  TEAM
+  CORRECTION
+  OFFICE
+}
+
+enum TimeStatus {
+  RECORDED
+  CORRECTION_PENDING
+  APPROVED
+}
+
+enum DecisionStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum AbsenceType {
+  VACATION
+  SICK
+  OTHER
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  RETURNED
+  APPROVED
+}
+
+enum MaterialRequestStatus {
+  REQUESTED
+  ORDERED
+  DELIVERED
+  REJECTED
+}
+
+enum DefectKind {
+  DEFECTIVE_MACHINE
+  MISSING_TOOL
+  DAMAGED_EQUIPMENT
+}
+
+enum DefectStatus {
+  OPEN
+  IN_REPAIR
+  RESOLVED
+}
+
+enum AdditionalWorkCategory {
+  EXCAVATION
+  SOIL_CONDITIONS
+  MATERIAL
+  HOURS
+  CUSTOMER_CHANGE
+  CONSTRUCTION_SERVICE
+}
+
+enum AdditionalWorkStatus {
+  REPORTED
+  REQUEST_PREPARED
+  SENT_TO_CUSTOMER
+  CUSTOMER_APPROVED
+  REJECTED
+}
+
+enum IssueType {
+  DEFECT
+  COMPLAINT
+  FOLLOW_UP
+  UNFINISHED
+}
+
+enum IssueStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ThreadKind {
+  PROJECT
+  TEAM
+  DIRECT
+}
+
+enum AuditSource {
+  USER
+  AI
+  SYSTEM
+}
+
+enum AiActionStatus {
+  NONE
+  PROPOSED
+  CONFIRMED
+  CANCELLED
+}
+
+enum InputMode {
+  TEXT
+  VOICE
+}
+
+// ───────────────────────────── people & resources (synced from GrünERP)
+model Team {
+  id         String      @id @default(cuid())
+  erpId      String      @unique
+  name       String
+  code       String      @unique
+  color      String
+  leaderId   String?     @unique
+  leader     User?       @relation("TeamLeader", fields: [leaderId], references: [id])
+  members    User[]      @relation("TeamMembers")
+  vehicles   Vehicle[]
+  equipment  Equipment[]
+  jobs       Job[]
+  checklists Checklist[]
+  threads    MessageThread[]
+  reports    WorkReport[]
+}
+
+model User {
+  id              String   @id @default(cuid())
+  erpId           String   @unique
+  name            String
+  email           String   @unique
+  passwordHash    String
+  role            Role
+  language        Language @default(EN)
+  phone           String?
+  teamId          String?
+  team            Team?    @relation("TeamMembers", fields: [teamId], references: [id])
+  leads           Team?    @relation("TeamLeader")
+  active          Boolean  @default(true)
+  locationConsent Boolean  @default(false)
+  weeklyHours     Int      @default(40)
+  createdAt       DateTime @default(now())
+
+  timeEntries      TimeEntry[]
+  corrections      TimeCorrection[]   @relation("CorrectionRequester")
+  decidedCorr      TimeCorrection[]   @relation("CorrectionDecider")
+  absences         Absence[]          @relation("AbsenceUser")
+  decidedAbsences  Absence[]          @relation("AbsenceDecider")
+  reports          WorkReport[]       @relation("ReportSubmitter")
+  reviewedReports  WorkReport[]       @relation("ReportReviewer")
+  materialRequests MaterialRequest[]
+  defects          DefectReport[]
+  additionalWork   AdditionalWork[]
+  issues           ProjectIssue[]
+  qualityChecks    QualityCheck[]
+  messages         Message[]
+  reads            MessageRead[]
+  notifications    Notification[]
+  aiInteractions   AiInteraction[]
+  auditLogs        AuditLog[]
+  tasksCreated     Task[]             @relation("TaskCreator")
+  attachments      Attachment[]
+  checklistsDone   Checklist[]
+}
+
+model Vehicle {
+  id     String  @id @default(cuid())
+  plate  String  @unique
+  name   String
+  type   String
+  teamId String?
+  team   Team?   @relation(fields: [teamId], references: [id])
+}
+
+model Equipment {
+  id           String                         @id @default(cuid())
+  erpId        String                         @unique
+  name         String
+  kind         EquipmentKind
+  serial       String?
+  status       EquipmentStatus                @default(AVAILABLE)
+  teamId       String?
+  team         Team?                          @relation(fields: [teamId], references: [id])
+  defects      DefectReport[]
+  usages       MachineUsage[]
+  requirements ProjectEquipmentRequirement[]
+}
+
+model Material {
+  id           String                        @id @default(cuid())
+  erpNo        String                        @unique
+  name         String
+  unit         String
+  stockQty     Decimal                       @db.Decimal(12, 2)
+  usages       MaterialUsage[]
+  requestItems MaterialRequestItem[]
+  requirements ProjectMaterialRequirement[]
+}
+
+// ───────────────────────────── customers, projects, jobs
+model Customer {
+  id          String          @id @default(cuid())
+  erpId       String          @unique
+  name        String
+  contactName String
+  phone       String
+  email       String
+  address     String
+  city        String
+  projects    Project[]
+  threads     MessageThread[]
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  erpNumber    String        @unique
+  name         String
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id])
+  address      String
+  city         String
+  lat          Float
+  lng          Float
+  description  String
+  status       ProjectStatus @default(ACTIVE)
+  startDate    DateTime
+  endDate      DateTime
+  plannedHours Decimal       @db.Decimal(10, 2)
+  acceptedAt   DateTime?
+  acceptedBy   String?
+  acceptanceSignature String?
+  acceptanceRemarks   String?
+
+  positions           ServicePosition[]
+  jobs                Job[]
+  attachments         Attachment[]
+  checklistItems      ChecklistTemplateItem[]
+  materialNeeds       ProjectMaterialRequirement[]
+  equipmentNeeds      ProjectEquipmentRequirement[]
+  timeEntries         TimeEntry[]
+  reports             WorkReport[]
+  materialRequests    MaterialRequest[]
+  additionalWork      AdditionalWork[]
+  issues              ProjectIssue[]
+  qualityChecks       QualityCheck[]
+  threads             MessageThread[]
+  tasks               Task[]
+  materialUsages      MaterialUsage[]
+}
+
+model ServicePosition {
+  id           String            @id @default(cuid())
+  projectId    String
+  project      Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  posNo        String
+  title        String
+  unit         String
+  plannedQty   Decimal           @db.Decimal(12, 2)
+  completedQty Decimal           @default(0) @db.Decimal(12, 2)
+  plannedHours Decimal           @db.Decimal(10, 2)
+  jobPositions JobPosition[]
+  timeEntries  TimeEntry[]
+  reportLines  WorkReportLine[]
+
+  @@unique([projectId, posNo])
+}
+
+model Job {
+  id                   String        @id @default(cuid())
+  projectId            String
+  project              Project       @relation(fields: [projectId], references: [id])
+  teamId               String
+  team                 Team          @relation(fields: [teamId], references: [id])
+  date                 DateTime      @db.Date
+  startTime            String
+  plannedHours         Decimal       @db.Decimal(6, 2)
+  status               JobStatus     @default(SCHEDULED)
+  customerRequirements String
+  specialInstructions  String
+  changedAt            DateTime?
+  changeNote           String?
+  positions            JobPosition[]
+  timeEntries          TimeEntry[]
+  reports              WorkReport[]
+  checklistEntries     ChecklistEntry[]
+  additionalWork       AdditionalWork[]
+  attachments          Attachment[]
+
+  @@index([teamId, date])
+}
+
+model JobPosition {
+  id                String          @id @default(cuid())
+  jobId             String
+  job               Job             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  servicePositionId String
+  servicePosition   ServicePosition @relation(fields: [servicePositionId], references: [id])
+  plannedQty        Decimal         @db.Decimal(12, 2)
+  plannedHours      Decimal         @db.Decimal(6, 2)
+}
+
+model Attachment {
+  id               String          @id @default(cuid())
+  kind             AttachmentKind
+  name             String
+  url              String
+  mime             String
+  projectId        String?
+  project          Project?        @relation(fields: [projectId], references: [id])
+  jobId            String?
+  job              Job?            @relation(fields: [jobId], references: [id])
+  workReportId     String?
+  workReport       WorkReport?     @relation(fields: [workReportId], references: [id])
+  additionalWorkId String?
+  additionalWork   AdditionalWork? @relation(fields: [additionalWorkId], references: [id])
+  uploadedById     String?
+  uploadedBy       User?           @relation(fields: [uploadedById], references: [id])
+  createdAt        DateTime        @default(now())
+}
+
+// ───────────────────────────── loading checklists
+model ChecklistTemplateItem {
+  id        String            @id @default(cuid())
+  projectId String
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category  ChecklistCategory
+  name      String
+  quantity  Decimal           @db.Decimal(10, 2)
+  unit      String
+}
+
+model Checklist {
+  id            String           @id @default(cuid())
+  teamId        String
+  team          Team             @relation(fields: [teamId], references: [id])
+  date          DateTime         @db.Date
+  status        ChecklistStatus  @default(OPEN)
+  confirmedById String?
+  confirmedBy   User?            @relation(fields: [confirmedById], references: [id])
+  confirmedAt   DateTime?
+  entries       ChecklistEntry[]
+
+  @@unique([teamId, date])
+}
+
+model ChecklistEntry {
+  id          String               @id @default(cuid())
+  checklistId String
+  checklist   Checklist            @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  jobId       String?
+  job         Job?                 @relation(fields: [jobId], references: [id])
+  category    ChecklistCategory
+  name        String
+  quantity    Decimal              @db.Decimal(10, 2)
+  unit        String
+  status      ChecklistEntryStatus @default(PENDING)
+  note        String?
+}
+
+// ───────────────────────────── office / manager tasks
+model Task {
+  id          String     @id @default(cuid())
+  type        TaskType
+  title       String
+  description String
+  projectId   String?
+  project     Project?   @relation(fields: [projectId], references: [id])
+  createdById String?
+  createdBy   User?      @relation("TaskCreator", fields: [createdById], references: [id])
+  assigneeRole Role      @default(OFFICE_STAFF)
+  status      TaskStatus @default(OPEN)
+  erpRef      String?
+  createdAt   DateTime   @default(now())
+}
+
+// ───────────────────────────── time tracking
+model TimeEntry {
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  jobId             String?
+  job               Job?             @relation(fields: [jobId], references: [id])
+  projectId         String?
+  project           Project?         @relation(fields: [projectId], references: [id])
+  servicePositionId String?
+  servicePosition   ServicePosition? @relation(fields: [servicePositionId], references: [id])
+  type              TimeType
+  productive        Boolean
+  start             DateTime
+  end               DateTime?
+  source            TimeSource       @default(APP)
+  status            TimeStatus       @default(RECORDED)
+  teamBookingId     String?
+  lat               Float?
+  lng               Float?
+  note              String?
+  corrections       TimeCorrection[]
+
+  @@index([userId, start])
+}
+
+model TimeCorrection {
+  id            String         @id @default(cuid())
+  timeEntryId   String
+  timeEntry     TimeEntry      @relation(fields: [timeEntryId], references: [id], onDelete: Cascade)
+  requestedById String
+  requestedBy   User           @relation("CorrectionRequester", fields: [requestedById], references: [id])
+  newStart      DateTime
+  newEnd        DateTime
+  newType       TimeType?
+  reason        String
+  status        DecisionStatus @default(REQUESTED)
+  decidedById   String?
+  decidedBy     User?          @relation("CorrectionDecider", fields: [decidedById], references: [id])
+  decidedAt     DateTime?
+  createdAt     DateTime       @default(now())
+}
+
+model Absence {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation("AbsenceUser", fields: [userId], references: [id])
+  type        AbsenceType
+  from        DateTime       @db.Date
+  to          DateTime       @db.Date
+  note        String?
+  status      DecisionStatus @default(REQUESTED)
+  decidedById String?
+  decidedBy   User?          @relation("AbsenceDecider", fields: [decidedById], references: [id])
+  createdAt   DateTime       @default(now())
+}
+
+// ───────────────────────────── work reports & materials
+model WorkReport {
+  id               String           @id @default(cuid())
+  number           String           @unique
+  jobId            String
+  job              Job              @relation(fields: [jobId], references: [id])
+  projectId        String
+  project          Project          @relation(fields: [projectId], references: [id])
+  teamId           String
+  team             Team             @relation(fields: [teamId], references: [id])
+  submittedById    String
+  submittedBy      User             @relation("ReportSubmitter", fields: [submittedById], references: [id])
+  date             DateTime         @db.Date
+  status           ReportStatus     @default(DRAFT)
+  actualHours      Decimal          @default(0) @db.Decimal(6, 2)
+  comments         String?
+  incompleteWork   String?
+  delayReasons     String?
+  siteConditions   String?
+  additionalNeeds  String?
+  progressPercent  Int              @default(0)
+  wasteQty         Decimal?         @db.Decimal(10, 2)
+  wasteUnit        String?
+  disposalNote     String?
+  voiceTranscript  String?
+  aiDrafted        Boolean          @default(false)
+  customerName     String?
+  signatureDataUrl String?
+  signedAt         DateTime?
+  submittedAt      DateTime?
+  reviewerId       String?
+  reviewer         User?            @relation("ReportReviewer", fields: [reviewerId], references: [id])
+  reviewNote       String?
+  approvedAt       DateTime?
+  erpTransferredAt DateTime?
+  pdfUrl           String?
+  createdAt        DateTime         @default(now())
+  lines            WorkReportLine[]
+  materials        MaterialUsage[]
+  machines         MachineUsage[]
+  attachments      Attachment[]
+}
+
+model WorkReportLine {
+  id                String          @id @default(cuid())
+  reportId          String
+  report            WorkReport      @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  servicePositionId String
+  servicePosition   ServicePosition @relation(fields: [servicePositionId], references: [id])
+  quantity          Decimal         @db.Decimal(12, 2)
+  hours             Decimal         @db.Decimal(6, 2)
+}
+
+enum MaterialUsageKind {
+  CONSUMED
+  RETURNED
+  LOSS
+}
+
+model MaterialUsage {
+  id         String            @id @default(cuid())
+  reportId   String?
+  report     WorkReport?       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  projectId  String
+  project    Project           @relation(fields: [projectId], references: [id])
+  materialId String
+  material   Material          @relation(fields: [materialId], references: [id])
+  quantity   Decimal           @db.Decimal(12, 2)
+  kind       MaterialUsageKind @default(CONSUMED)
+}
+
+model MachineUsage {
+  id          String     @id @default(cuid())
+  reportId    String
+  report      WorkReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  equipmentId String
+  equipment   Equipment  @relation(fields: [equipmentId], references: [id])
+  hours       Decimal    @db.Decimal(6, 2)
+}
+
+model ProjectMaterialRequirement {
+  id         String   @id @default(cuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id])
+  plannedQty Decimal  @db.Decimal(12, 2)
+}
+
+model ProjectEquipmentRequirement {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+  date        DateTime  @db.Date
+}
+
+model MaterialRequest {
+  id             String                @id @default(cuid())
+  number         String                @unique
+  projectId      String
+  project        Project               @relation(fields: [projectId], references: [id])
+  requestedById  String
+  requestedBy    User                  @relation(fields: [requestedById], references: [id])
+  status         MaterialRequestStatus @default(REQUESTED)
+  urgent         Boolean               @default(false)
+  isAdditional   Boolean               @default(false)
+  note           String?
+  erpPurchaseRef String?
+  createdAt      DateTime              @default(now())
+  items          MaterialRequestItem[]
+}
+
+model MaterialRequestItem {
+  id         String          @id @default(cuid())
+  requestId  String
+  request    MaterialRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  materialId String
+  material   Material        @relation(fields: [materialId], references: [id])
+  quantity   Decimal         @db.Decimal(12, 2)
+}
+
+model DefectReport {
+  id           String       @id @default(cuid())
+  kind         DefectKind
+  equipmentId  String?
+  equipment    Equipment?   @relation(fields: [equipmentId], references: [id])
+  itemName     String?
+  description  String
+  reportedById String
+  reportedBy   User         @relation(fields: [reportedById], references: [id])
+  status       DefectStatus @default(OPEN)
+  createdAt    DateTime     @default(now())
+}
+
+// ───────────────────────────── additional work, quality
+model AdditionalWork {
+  id                  String                 @id @default(cuid())
+  number              String                 @unique
+  projectId           String
+  project             Project                @relation(fields: [projectId], references: [id])
+  jobId               String?
+  job                 Job?                   @relation(fields: [jobId], references: [id])
+  reportedById        String
+  reportedBy          User                   @relation(fields: [reportedById], references: [id])
+  category            AdditionalWorkCategory
+  description         String
+  measurements        String?
+  estimatedHours      Decimal?               @db.Decimal(6, 2)
+  estimatedMaterial   String?
+  status              AdditionalWorkStatus   @default(REPORTED)
+  officeNote          String?
+  erpQuoteRef         String?
+  customerApprovedBy  String?
+  customerSignature   String?
+  customerDecisionAt  DateTime?
+  createdAt           DateTime               @default(now())
+  attachments         Attachment[]
+}
+
+model QualityCheck {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  checkedById String
+  checkedBy   User     @relation(fields: [checkedById], references: [id])
+  items       Json
+  passed      Boolean
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model ProjectIssue {
+  id           String      @id @default(cuid())
+  projectId    String
+  project      Project     @relation(fields: [projectId], references: [id])
+  type         IssueType
+  description  String
+  status       IssueStatus @default(OPEN)
+  reportedById String
+  reportedBy   User        @relation(fields: [reportedById], references: [id])
+  createdAt    DateTime    @default(now())
+}
+
+// ───────────────────────────── communication
+model MessageThread {
+  id         String     @id @default(cuid())
+  title      String
+  kind       ThreadKind
+  projectId  String?
+  project    Project?   @relation(fields: [projectId], references: [id])
+  teamId     String?
+  team       Team?      @relation(fields: [teamId], references: [id])
+  customerId String?
+  customer   Customer?  @relation(fields: [customerId], references: [id])
+  createdAt  DateTime   @default(now())
+  messages   Message[]
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  threadId  String
+  thread    MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User          @relation(fields: [senderId], references: [id])
+  body      String
+  language  Language      @default(EN)
+  urgent    Boolean       @default(false)
+  createdAt DateTime      @default(now())
+  reads     MessageRead[]
+}
+
+model MessageRead {
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  readAt    DateTime @default(now())
+
+  @@id([messageId, userId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  kind      String
+  title     String
+  body      String
+  link      String?
+  urgent    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// ───────────────────────────── AI, audit, integrations, settings
+model AiInteraction {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id])
+  input        String
+  inputMode    InputMode      @default(TEXT)
+  intent       String
+  response     String
+  action       Json?
+  actionStatus AiActionStatus @default(NONE)
+  tokens       Int            @default(0)
+  costCents    Int            @default(0)
+  createdAt    DateTime       @default(now())
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  actorId   String?
+  actor     User?       @relation(fields: [actorId], references: [id])
+  entity    String
+  entityId  String
+  action    String
+  before    Json?
+  after     Json?
+  source    AuditSource @default(USER)
+  createdAt DateTime    @default(now())
+
+  @@index([entity, entityId])
+}
+
+model IntegrationLog {
+  id        String   @id @default(cuid())
+  system    String
+  operation String
+  reference String?
+  payload   Json?
+  status    String   @default("OK")
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
