@@ -18,7 +18,6 @@ const ACTIONS: { value: AiActionType; label: string }[] = [
   { value: 'WORK_REPORT_DRAFT', label: 'Work report draft' },
   { value: 'CHANGE_ORDER', label: 'Change-order request (additional work)' },
   { value: 'DEFECT_REPORT', label: 'Defect report' },
-  { value: 'TIME_INSUFFICIENT', label: 'Planned time insufficient' },
 ];
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
 const STATUS_LABEL: Record<string, string> = { NONE: 'No action', PROPOSED: 'Proposed', CONFIRMED: 'Confirmed', CANCELLED: 'Cancelled' };
@@ -78,7 +77,7 @@ export default function AiPage() {
               ))}
             </ul>
             <Button className="mt-3 h-10" disabled={busy || budget === '' || Number(budget) < 0} onClick={async () => {
-              if ((await run(() => api.put('/admin/ai-settings', { monthlyBudgetEur: Number(budget), allowedActions: allowed }), 'AI settings saved')) !== undefined) settings.reload();
+              if ((await run(() => api.put('/admin/ai-settings', { monthlyBudgetEur: Number(budget), allowedActions: allowed.filter((x) => ACTIONS.some((a) => a.value === x)) }), 'AI settings saved')) !== undefined) settings.reload();
             }}>Save settings</Button>
           </Section>
         </div>

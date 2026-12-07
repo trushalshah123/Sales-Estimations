@@ -869,7 +869,7 @@ async function main() {
   // ───────────────────────────── settings & counters
   const set = (key: string, value: Prisma.InputJsonValue) => prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
   await set('demoAnchor', ymd(today()));
-  await set('ai', { monthlyBudgetEur: 150, allowedActions: ['MATERIAL_REQUEST', 'OFFICE_TASK', 'WORK_REPORT_DRAFT', 'CHANGE_ORDER', 'DEFECT_REPORT', 'TIME_INSUFFICIENT'], model: 'GrünERP OpenAI integration (gpt-4.1-mini)' });
+  await set('ai', { monthlyBudgetEur: 150, allowedActions: ['MATERIAL_REQUEST', 'OFFICE_TASK', 'WORK_REPORT_DRAFT', 'CHANGE_ORDER', 'DEFECT_REPORT'], model: 'GrünERP OpenAI integration (gpt-4.1-mini)' });
   await set('org', { locationTracking: true });
   await set(`counter:WR:${year}`, reps.length);
   await set(`counter:MR:${year}`, mrs.length);

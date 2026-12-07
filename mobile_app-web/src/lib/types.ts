@@ -175,7 +175,7 @@ export type MessageDto = {
   sender: Ref & { role: Role }; readBy: { userId: string; name: string; readAt: string }[];
 };
 export type NotificationDto = { id: string; kind: string; title: string; body: string; link: string | null; urgent: boolean; readAt: string | null; createdAt: string };
-export type AiActionType = 'MATERIAL_REQUEST' | 'OFFICE_TASK' | 'WORK_REPORT_DRAFT' | 'CHANGE_ORDER' | 'DEFECT_REPORT' | 'TIME_INSUFFICIENT';
+export type AiActionType = 'MATERIAL_REQUEST' | 'OFFICE_TASK' | 'WORK_REPORT_DRAFT' | 'CHANGE_ORDER' | 'DEFECT_REPORT';
 export type AssistantReply = {
   interactionId: string; intent: string; reply: string;
   cards?: { title: string; lines: string[]; link?: string }[];

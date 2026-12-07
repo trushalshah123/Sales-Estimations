@@ -173,3 +173,22 @@ Assistant intents (deterministic mock behind `AI_PROVIDER`, answers only from DB
 14. UI language is English only in the POC; German/Russian appear only as translation output.
 15. Offline mode is not simulated in the POC (production feature); the mobile view shows a sync status indicator only.
 16. Passwords are local demo passwords; production would use GrünERP authentication (OIDC).
+
+### Implementation assumptions (POC detail)
+17. A time entry can have only one pending correction. A correction or absence can be decided only once.
+18. Week approval skips running entries and entries with a pending correction.
+19. Rejecting a correction returns the entry to RECORDED and writes an audit entry. An office edit marks the entry APPROVED (source OFFICE) and notifies the employee.
+20. Team switch and team stop apply to the active Field Employees and the Team Leader of the leader's team. The "Book for whole team" toggle is on by default.
+21. The loading checklist is generated once per team and day, with one entry per template item per project. Jobs added later in the day do not extend it.
+22. A missing checklist item creates one office task (plus an ERP task and notifications) per item, project and day. Setting the item back to Available does not close that task.
+23. A job status only moves forward: SCHEDULED → IN_PROGRESS → DONE.
+24. Field users see only projects on which their team has a job. Another team's project returns 403.
+25. The Operational Manager owns checklist templates and material and equipment needs. The Administrator does not edit planning data.
+26. The material shortage check compares each need with ERP stock and does not add up needs across projects. The planning view covers the next 14 days.
+27. The AI budget is a hard stop. Once the month's spend reaches it, the Assistant answers that the budget is used up. Action types the Administrator has disabled are never proposed.
+28. An action from the Assistant is executed only after the user confirms it. Material requests, office tasks and defect reports created this way also create an ERP task (mocked).
+29. A defect report that names a known machine sets that equipment to DEFECTIVE. Otherwise it is filed as damaged equipment. Defects are assigned to the Operational Manager.
+30. A Team Leader can open threads only for their own team, or for projects their team works on. Thread notifications go to the affected field users and to Office Staff. The sender is not notified.
+31. A job has one work report; opening the report screen creates the DRAFT if none exists. Voice notes can be added only while the report is DRAFT or RETURNED.
+32. A customer decision on additional work can be recorded on site (by the Team Leader) or by the office before the request is sent. The request is billable only after the customer approves it.
+33. An Administrator cannot deactivate their own account.
