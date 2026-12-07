@@ -1,0 +1,21 @@
+{
+  "name": "mobile_app",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "pnpm --filter mobile_app-backend db:reset",
+    "prisma:migrate": "pnpm --filter mobile_app-backend prisma:migrate",
+    "prisma:seed": "pnpm --filter mobile_app-backend db:setup",
+    "dev:api": "pnpm --filter mobile_app-backend start:dev",
+    "dev:web": "pnpm --filter mobile_app-web dev",
+    "dev": "pnpm --parallel --filter mobile_app-backend --filter mobile_app-web run dev:all",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
