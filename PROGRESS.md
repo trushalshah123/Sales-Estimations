@@ -6,8 +6,11 @@
 - Step 1 approved.
 - Step 2 Estimation: `Mobile_App_Estimation.xlsx` in EXACT template format (user request): single sheet, # | Task | Hours (AI/Claude-assisted), Total, Timeline. Script `.work/build_estimation_simple.py`. Cells = ROUND(AVERAGE(min,max)*factor); QA 20%, PM 10%, Buffer 15% rows. Total 2,454 h, 14 to 16 weeks. 0 errors (Excel). Traditional equivalent ~3,944 h / 24–26 weeks (not in sheet).
 
+- Step 2 approved.
+- Step 3 (POC) foundation: git repo, ports API 9002 / web 9003 / Postgres 9004 (9000-9001 used by another local project), SPEC.md, API_CONTRACT.md, Prisma schema + init migration, backend core (auth, audit, notifier, numbers, hours/overrun, DemoClock date shift, mocked integrations), web foundation (theme, shells, login, lib). Commit d9a7a43.
+
 ## In progress
-- Waiting for user approval of step 2.
+- Step 3: parallel build workflow (run wf_500e9ff3-e85): backend modules field-ops / time / reports / comms, seed, web slices field-a / field-b / office / manager-admin. Then: seed, typecheck, lint, build, click-through, fixes, commit.
 
 ## Reference — estimate inputs (done, kept for consistency)
 - Timeline: AI-assisted 14–16 weeks; traditional 24–26 weeks. Team 10 people (PM 0.5, BA, UI/UX, Tech Lead, Backend Node, GrünERP/AI dev, 2× React Native, QA, DevOps part-time).
