@@ -8,9 +8,14 @@
 
 - Step 2 approved.
 - Step 3 (POC) foundation: git repo, ports API 9002 / web 9003 / Postgres 9004 (9000-9001 used by another local project), SPEC.md, API_CONTRACT.md, Prisma schema + init migration, backend core (auth, audit, notifier, numbers, hours/overrun, DemoClock date shift, mocked integrations), web foundation (theme, shells, login, lib). Commit d9a7a43.
+- Step 3 POC complete: all modules and role screens (9641ea6); click-through of main flows F2–F8 verified in the database, AI settings fix, implementation assumptions 17–33 in API_CONTRACT.md (8016146). Approved.
+- Step 4 User guide: `docs/user-guide/index.html`, single self-contained file, by role, 37 real screenshots (bd05f60). Approved.
+- Step 5 Walkthrough video: `docs/video/` MP4 5:55 1080p, voice-over, SRT, narration script (76c7e6d). Approved.
+- GitHub: https://github.com/trushalshah123/Sales-Estimations, project on branch `mobile_app`, `main` is a README index. Repo is public at the moment (brief asks for private: manual step for the owner).
+- Step 6 deploy files (84591f1): `render.yaml` (Postgres + API with 1 GB disk + web, Frankfurt, branch mobile_app), `scripts/render-start.sh` (migrate, seed only when empty, FORCE_SEED to reset), absolute UPLOAD_DIR support, `deploy/aws/` (CloudFormation S3 + CloudFront + basic-auth function, publish script, landing page), WebVTT subtitles, DEPLOY.md. Verified locally: first-deploy start on an empty DB (migrate + seed + uploads served + login), second start skips seed, Render build commands on a clean clone, web start, basic-auth function logic, YAML parses.
 
 ## In progress
-- Step 3: parallel build workflow (run wf_500e9ff3-e85): backend modules field-ops / time / reports / comms, seed, web slices field-a / field-b / office / manager-admin. Then: seed, typecheck, lint, build, click-through, fixes, commit.
+- Step 6: waiting for the owner's manual steps in DEPLOY.md (Render Blueprint, AWS stack + publish). Not deployed yet; URLs not live until then.
 
 ## Reference — estimate inputs (done, kept for consistency)
 - Timeline: AI-assisted 14–16 weeks; traditional 24–26 weeks. Team 10 people (PM 0.5, BA, UI/UX, Tech Lead, Backend Node, GrünERP/AI dev, 2× React Native, QA, DevOps part-time).
