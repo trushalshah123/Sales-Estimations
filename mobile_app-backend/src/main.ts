@@ -3,7 +3,7 @@ import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolve } from 'node:path';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
@@ -16,7 +16,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new StandardSchemaValidationPipe());
 
-  const uploads = join(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads');
+  const uploads = resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
   mkdirSync(uploads, { recursive: true });
   app.useStaticAssets(uploads, { prefix: '/uploads/' });
   app.enableShutdownHooks();

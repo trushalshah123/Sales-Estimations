@@ -2,10 +2,10 @@ import { BadRequestException, Controller, Module, Post, UploadedFile, UseInterce
 import { FileInterceptor } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { diskStorage } from 'multer';
 
-const dir = join(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads');
+const dir = resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
 mkdirSync(dir, { recursive: true });
 
 /** Local file storage (stands in for GrünERP document management). */

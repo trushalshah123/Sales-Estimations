@@ -1,0 +1,140 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  mobile_app client docs (user guide + walkthrough video). Private S3 bucket served
+  through CloudFront under /mobile_app/, protected by HTTP basic auth (CloudFront Function).
+
+Parameters:
+  DocsUser:
+    Type: String
+    Default: client
+    Description: User name the client types in the browser's sign-in prompt.
+  DocsPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 10
+    Description: Password for the browser's sign-in prompt (stored inside the CloudFront Function code).
+
+Resources:
+  DocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name:
+          Fn::Sub: "${AWS::StackName}-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  BasicAuthFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name:
+        Fn::Sub: "${AWS::StackName}-basic-auth"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Basic auth and index.html rewrites for /mobile_app/
+        Runtime: cloudfront-js-2.0
+      FunctionCode:
+        Fn::Sub:
+          - |
+            var EXPECTED = 'Basic ${Auth}';
+            function redirect(location) {
+              return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: location } } };
+            }
+            function handler(event) {
+              var req = event.request;
+              var auth = req.headers.authorization;
+              if (!auth || auth.value !== EXPECTED) {
+                return {
+                  statusCode: 401,
+                  statusDescription: 'Unauthorized',
+                  headers: {
+                    'www-authenticate': { value: 'Basic realm="mobile_app demo", charset="UTF-8"' },
+                    'cache-control': { value: 'no-store' }
+                  }
+                };
+              }
+              var uri = req.uri;
+              if (uri === '/' || uri === '' || uri === '/mobile_app') return redirect('/mobile_app/');
+              if (uri.endsWith('/')) { req.uri = uri + 'index.html'; return req; }
+              if (uri.lastIndexOf('.') < uri.lastIndexOf('/')) return redirect(uri + '/');
+              return req;
+            }
+          - Auth:
+              Fn::Base64:
+                Fn::Sub: "${DocsUser}:${DocsPassword}"
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: mobile_app client docs
+        PriceClass: PriceClass_100
+        HttpVersion: http2and3
+        Origins:
+          - Id: docs-s3
+            DomainName:
+              Fn::GetAtt: [DocsBucket, RegionalDomainName]
+            OriginAccessControlId:
+              Fn::GetAtt: [OriginAccessControl, Id]
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: docs-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN:
+                Fn::GetAtt: [BasicAuthFunction, FunctionMetadata.FunctionARN]
+
+  DocsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref: DocsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource:
+              Fn::Sub: "${DocsBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn:
+                  Fn::Sub: "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+Outputs:
+  BucketName:
+    Value:
+      Ref: DocsBucket
+  DistributionId:
+    Value:
+      Ref: Distribution
+  DocsUrl:
+    Value:
+      Fn::Sub: "https://${Distribution.DomainName}/mobile_app/"

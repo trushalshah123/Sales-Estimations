@@ -1,6 +1,6 @@
 // Helpers for the demo seed: small SVG illustrations, text documents and a tiny PNG signature.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 
 /** Builds a small valid PNG (white, with a hand-drawn looking ink stroke) and returns it as a data URL. */
@@ -65,7 +65,7 @@ export function slugify(s: string): string {
 export class AssetWriter {
   readonly dir: string;
   constructor(cwd: string = process.cwd()) {
-    this.dir = join(cwd, 'uploads', 'seed');
+    this.dir = resolve(cwd, process.env.UPLOAD_DIR || 'uploads', 'seed');
     mkdirSync(this.dir, { recursive: true });
   }
   /** Writes a file and returns its public URL. */

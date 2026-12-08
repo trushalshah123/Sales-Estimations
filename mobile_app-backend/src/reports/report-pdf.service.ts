@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createWriteStream } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import PDFDocument from 'pdfkit';
 import { num, ymd } from '../core/util.js';
 
@@ -40,7 +40,7 @@ const GREY = '#5b645f';
 @Injectable()
 export class ReportPdfService {
   async generate(data: ReportPdfData): Promise<string> {
-    const dir = join(process.cwd(), process.env.UPLOAD_DIR || 'uploads', 'reports');
+    const dir = resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads', 'reports');
     await mkdir(dir, { recursive: true });
     const file = join(dir, `${data.number}.pdf`);
 

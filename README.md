@@ -42,6 +42,12 @@ Tip: open the mobile app and the office in two browser windows (or one normal + 
 
 The seed creates 7 teams, ~25 employees, 12 projects around Bielefeld, jobs from 10 days ago to 7 days ahead, time entries, work reports, material requests, additional work, messages and AI history. Dates are relative: the API shifts all demo dates on start-up (`DEMO_CLOCK=true`) so the seeded "today" is always the real today. To start fresh: `pnpm prisma:seed`.
 
+## Hosted demo
+
+- Demo app: Render Blueprint in [`render.yaml`](render.yaml) (Postgres + API + web, Frankfurt). Migrations run on every start; the demo data is seeded only when the database is empty.
+- User guide and video: S3 + CloudFront under `/mobile_app/` with basic auth ([`deploy/aws/`](deploy/aws/)).
+- Step-by-step setup, including every manual account step: [`DEPLOY.md`](DEPLOY.md).
+
 ## Mocked integrations (swap points)
 
 All external systems sit behind interfaces in `mobile_app-backend/src/core/integrations/index.ts` and are bound in `src/core/core.module.ts`:
