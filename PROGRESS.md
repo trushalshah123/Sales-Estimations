@@ -14,8 +14,10 @@
 - GitHub: https://github.com/trushalshah123/Sales-Estimations, project on branch `mobile_app`, `main` is a README index. Repo is public at the moment (brief asks for private: manual step for the owner).
 - Step 6 deploy files (84591f1): `render.yaml` (Postgres + API with 1 GB disk + web, Frankfurt, branch mobile_app), `scripts/render-start.sh` (migrate, seed only when empty, FORCE_SEED to reset), absolute UPLOAD_DIR support, docs static site on Render (`deploy/docs-site/`, video page, user guide, overview page; AWS dropped at the owner's request, so no password on the docs), WebVTT subtitles, DEPLOY.md. Verified locally: first-deploy start on an empty DB (migrate + seed + uploads served + login), second start skips seed, Render build commands on a clean clone, web start, docs site build, YAML parses.
 
+- Video and user guide live on GitHub Pages (gh-pages branch, folder mobile_app/): https://trushalshah123.github.io/Sales-Estimations/mobile_app/video/ and /user-guide/. Checked in a browser: video plays (5:56, 73 subtitle cues), all 37 guide screenshots load. Repo made public by the owner so Pages works on the free plan.
+
 ## In progress
-- Step 6: waiting for the owner's manual steps in DEPLOY.md (Render Blueprint). Not deployed yet; URLs not live until then.
+- Working POC hosting: postponed by the owner ("POC we will check later"). Options: Render (render.yaml ready, paid or free variant), GitHub Codespaces, Cloudflare tunnel.
 
 ## Reference — estimate inputs (done, kept for consistency)
 - Timeline: AI-assisted 14–16 weeks; traditional 24–26 weeks. Team 10 people (PM 0.5, BA, UI/UX, Tech Lead, Backend Node, GrünERP/AI dev, 2× React Native, QA, DevOps part-time).

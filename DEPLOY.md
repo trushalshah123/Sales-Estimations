@@ -1,4 +1,22 @@
-# Deploying the client demo (Render)
+# Deploying the client demo
+
+## Live now: video and user guide on GitHub Pages (free)
+
+| What | URL |
+|---|---|
+| Overview | https://trushalshah123.github.io/Sales-Estimations/mobile_app/ |
+| Walkthrough video | https://trushalshah123.github.io/Sales-Estimations/mobile_app/video/ |
+| User guide | https://trushalshah123.github.io/Sales-Estimations/mobile_app/user-guide/ |
+
+- Served from the `gh-pages` branch, folder `mobile_app/` (other projects can add their own folders).
+- No password; not listed in search engines (`noindex`). GitHub Pages on a free account needs the repo to be public.
+- Update after changing `docs/`: `bash deploy/docs-site/publish-gh-pages.sh` (builds and pushes `gh-pages`; Pages redeploys in about a minute).
+
+## Later: working POC on Render
+
+The Render Blueprint below is ready but not deployed yet (paid starter plans, about $20 / month;
+a free variant is possible with trade-offs). It also defines a docs site, which is not needed while
+GitHub Pages serves the docs: remove `mobile-app-demo-docs` from `render.yaml` before applying, or keep it as a backup.
 
 Everything runs on Render from one Blueprint, [`render.yaml`](render.yaml), on demo data only.
 

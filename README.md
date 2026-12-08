@@ -44,7 +44,11 @@ The seed creates 7 teams, ~25 employees, 12 projects around Bielefeld, jobs from
 
 ## Hosted demo
 
-Render Blueprint in [`render.yaml`](render.yaml), Frankfurt:
+- Walkthrough video: https://trushalshah123.github.io/Sales-Estimations/mobile_app/video/
+- User guide: https://trushalshah123.github.io/Sales-Estimations/mobile_app/user-guide/
+  (GitHub Pages from the `gh-pages` branch; republish with `bash deploy/docs-site/publish-gh-pages.sh`)
+
+Working POC (not deployed yet): Render Blueprint in [`render.yaml`](render.yaml), Frankfurt:
 
 - Working POC: Postgres + API + web. Migrations run on every start; the demo data is seeded only when the database is empty.
 - Walkthrough video (`/video/`) and user guide (`/user-guide/`): free static site built by [`deploy/docs-site/build.sh`](deploy/docs-site/build.sh).
