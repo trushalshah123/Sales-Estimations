@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GrünERP Field: proof of concept</title>
+<style>
+  :root { --green: #1F4D3A; --leaf: #6B8F3A; --paper: #F6F3EC; --accent: #E07A1F; --ink: #1d2420; --muted: #5d665f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+  header { background: var(--green); color: #fff; padding: 40px 24px 36px; }
+  header .wrap, main { max-width: 1040px; margin: 0 auto; }
+  header p { margin: 6px 0 0; color: #d7e4d6; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: -0.01em; }
+  main { padding: 28px 24px 56px; }
+  h2 { font-size: 20px; margin: 0 0 12px; color: var(--green); }
+  video { width: 100%; border-radius: 10px; background: #000; display: block; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 32px; }
+  .card { background: #fff; border-radius: 10px; padding: 20px 22px; border: 1px solid #e4dfd3; }
+  .card p { margin: 0 0 14px; color: var(--muted); }
+  a.btn { display: inline-block; background: var(--leaf); color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 7px; font-weight: 600; }
+  a.btn:hover { background: var(--green); }
+  ul.files { margin: 0; padding-left: 18px; }
+  ul.files a { color: var(--green); }
+  .note { margin-top: 32px; font-size: 14px; color: var(--muted); border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>GrünERP Field: proof of concept</h1>
+    <p>Mobile employee app for field service teams, connected to GrünERP.</p>
+  </div>
+</header>
+<main>
+  <h2>Walkthrough video (6 minutes)</h2>
+  <p style="margin:-4px 0 12px"><a href="video/" style="color:var(--green)">Open the video on its own page</a></p>
+  <video controls preload="metadata" playsinline>
+    <source src="video/mobile_app-walkthrough.mp4" type="video/mp4">
+    <track kind="subtitles" src="video/mobile_app-walkthrough.vtt" srclang="en" label="English">
+    Your browser cannot play this video. <a href="video/mobile_app-walkthrough.mp4">Download it</a> instead.
+  </video>
+
+  <div class="grid">
+    <div class="card">
+      <h2>User guide</h2>
+      <p>Step-by-step guide for each role: Field Employee, Team Leader, Office Staff, Operational Manager and Administrator.</p>
+      <a class="btn" href="user-guide/">Open the user guide</a>
+    </div>
+    <div class="card">
+      <h2>Downloads</h2>
+      <ul class="files">
+        <li><a href="video/mobile_app-walkthrough.mp4" download>Walkthrough video (MP4, 31 MB)</a></li>
+        <li><a href="video/mobile_app-walkthrough.srt" download>Subtitles (SRT)</a></li>
+        <li><a href="video/narration-script.md" download>Narration script</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note">This is a proof of concept. GrünERP, AI, speech-to-text, translation, push, email and GPS are simulated, so no real data leaves the demo.</p>
+</main>
+</body>
+</html>
