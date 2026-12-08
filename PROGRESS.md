@@ -12,10 +12,10 @@
 - Step 4 User guide: `docs/user-guide/index.html`, single self-contained file, by role, 37 real screenshots (bd05f60). Approved.
 - Step 5 Walkthrough video: `docs/video/` MP4 5:55 1080p, voice-over, SRT, narration script (76c7e6d). Approved.
 - GitHub: https://github.com/trushalshah123/Sales-Estimations, project on branch `mobile_app`, `main` is a README index. Repo is public at the moment (brief asks for private: manual step for the owner).
-- Step 6 deploy files (84591f1): `render.yaml` (Postgres + API with 1 GB disk + web, Frankfurt, branch mobile_app), `scripts/render-start.sh` (migrate, seed only when empty, FORCE_SEED to reset), absolute UPLOAD_DIR support, `deploy/aws/` (CloudFormation S3 + CloudFront + basic-auth function, publish script, landing page), WebVTT subtitles, DEPLOY.md. Verified locally: first-deploy start on an empty DB (migrate + seed + uploads served + login), second start skips seed, Render build commands on a clean clone, web start, basic-auth function logic, YAML parses.
+- Step 6 deploy files (84591f1): `render.yaml` (Postgres + API with 1 GB disk + web, Frankfurt, branch mobile_app), `scripts/render-start.sh` (migrate, seed only when empty, FORCE_SEED to reset), absolute UPLOAD_DIR support, docs static site on Render (`deploy/docs-site/`, video page, user guide, overview page; AWS dropped at the owner's request, so no password on the docs), WebVTT subtitles, DEPLOY.md. Verified locally: first-deploy start on an empty DB (migrate + seed + uploads served + login), second start skips seed, Render build commands on a clean clone, web start, docs site build, YAML parses.
 
 ## In progress
-- Step 6: waiting for the owner's manual steps in DEPLOY.md (Render Blueprint, AWS stack + publish). Not deployed yet; URLs not live until then.
+- Step 6: waiting for the owner's manual steps in DEPLOY.md (Render Blueprint). Not deployed yet; URLs not live until then.
 
 ## Reference — estimate inputs (done, kept for consistency)
 - Timeline: AI-assisted 14–16 weeks; traditional 24–26 weeks. Team 10 people (PM 0.5, BA, UI/UX, Tech Lead, Backend Node, GrünERP/AI dev, 2× React Native, QA, DevOps part-time).

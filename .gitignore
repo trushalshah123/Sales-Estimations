@@ -31,3 +31,6 @@ Thumbs.db
 *.log
 test-results/
 playwright-report/
+
+# assembled Render docs site
+deploy/docs-site/dist/

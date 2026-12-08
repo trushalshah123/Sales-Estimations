@@ -2,6 +2,8 @@
 #   Postgres  mobile-app-demo-db
 #   API       mobile-app-demo-api   (NestJS)  https://mobile-app-demo-api.onrender.com/api
 #   Web       mobile-app-demo-web   (Next.js) https://mobile-app-demo-web.onrender.com
+#   Docs      mobile-app-demo-docs  (static)  https://mobile-app-demo-docs.onrender.com
+#             /video/ walkthrough video, /user-guide/ user guide
 #
 # First deploy: the API start command applies migrations and seeds the demo data
 # because the database is empty. Later deploys and restarts keep the data.
@@ -81,3 +83,23 @@ services:
       # Baked into the browser bundle at build time: change it, then redeploy with a fresh build.
       - key: NEXT_PUBLIC_API_URL
         value: https://mobile-app-demo-api.onrender.com/api
+
+  # Client docs: walkthrough video and user guide (free static site, served from Render's CDN).
+  - type: web
+    name: mobile-app-demo-docs
+    runtime: static
+    branch: mobile_app
+    buildCommand: bash deploy/docs-site/build.sh
+    staticPublishPath: deploy/docs-site/dist
+    buildFilter:
+      paths:
+        - docs/**
+        - deploy/docs-site/**
+        - render.yaml
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /video/*.vtt
+        name: Content-Type
+        value: text/vtt; charset=utf-8
